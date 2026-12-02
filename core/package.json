@@ -1,0 +1,15 @@
+{
+  "name": "@parley/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Parley core: transport interface, inbound routing, commands, the outbox, plugin hooks and storage interfaces. No database, no iMessage, no AI.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./text": "./src/text/index.ts"
+  },
+  "scripts": {
+    "test": "node --import tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  }
+}

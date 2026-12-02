@@ -1,0 +1,20 @@
+{
+  "name": "@parley/supabase",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Parley storage on Supabase: every core and plugin store against the shared tables and RPCs, runtime-neutral.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing/index.ts"
+  },
+  "scripts": {
+    "test": "node --import tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@parley/core": "*",
+    "@parley/plugins": "*",
+    "@supabase/supabase-js": "^2.118.0"
+  }
+}
