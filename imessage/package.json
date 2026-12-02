@@ -10,7 +10,8 @@
   },
   "scripts": {
     "test": "node --import tsx --test test/*.test.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "helper": "tsx scripts/helper.ts"
   },
   "dependencies": {
     "@parley/core": "*",
