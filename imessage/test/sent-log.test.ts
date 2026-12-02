@@ -8,35 +8,20 @@ import { FileSentLog } from "../src/index";
 
 const KAI = "+15550001111";
 
-const OLD_SENT_LOG = `[{
+const SAVED_SENT_LOG = `[{
   "attempt": {
     "row": {
       "id": "out-1",
-      "conversation_id": "dm:${KAI}",
-      "direction": "out",
+      "conversationId": "dm:${KAI}",
       "parts": [{ "type": "text", "value": "pay $10.61 to lock in yes" }],
-      "status": "sending",
-      "idempotency_key": "game:g1:charge:0",
-      "attempts": 1,
-      "not_before": "2026-11-30T10:02:00+00:00",
-      "provider_message_id": null,
-      "last_error": null,
-      "sender_handle": null,
-      "sent_at": null,
-      "created_at": "2026-11-30T10:00:00+00:00"
+      "attempts": 1
     },
-    "conversation": {
-      "is_group": false,
-      "card_sent": false,
-      "participants": [{ "handle": "${KAI}" }],
-      "provider_chats": null
-    },
+    "destination": { "isGroup": false, "introduced": false, "handles": ["${KAI}"] },
     "parts": [{ "type": "contact" }, { "type": "text", "value": "pay $10.61 to lock in yes" }],
     "introduced": true
   },
   "sent": { "chatId": "any;-;${KAI}", "messageId": "guid-old" }
 }]`;
-
 async function logPath(): Promise<string> {
   const folder = await mkdtemp(join(tmpdir(), "parley-sent-log-"));
   return join(folder, "nested", "sent-not-recorded.json");
@@ -50,15 +35,15 @@ test("the file sent log starts empty and keeps what it saved across instances", 
   assert.deepEqual(await new FileSentLog(path).load(), records);
 });
 
-test("the file sent log loads a file written before Parley as it was", async () => {
+test("the file sent log loads a saved file as it was", async () => {
   const path = await logPath();
   await new FileSentLog(path).save([]);
-  await writeFile(path, OLD_SENT_LOG);
+  await writeFile(path, SAVED_SENT_LOG);
   const loaded = await new FileSentLog(path).load();
-  assert.deepEqual(loaded, JSON.parse(OLD_SENT_LOG));
-  assert.equal(loaded[0].attempt.row.conversation_id, `dm:${KAI}`);
+  assert.deepEqual(loaded, JSON.parse(SAVED_SENT_LOG));
+  assert.equal(loaded[0].attempt.row.conversationId, `dm:${KAI}`);
   assert.equal(loaded[0].sent.messageId, "guid-old");
-  assert.equal(await readFile(path, "utf8"), OLD_SENT_LOG);
+  assert.equal(await readFile(path, "utf8"), SAVED_SENT_LOG);
 });
 
 async function modeOf(path: string): Promise<number> {

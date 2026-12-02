@@ -16,35 +16,24 @@ import {
 const KAI = "+15550001111";
 const KAI_CHAT = `any;-;${KAI}`;
 
-const OLD_SENT_LOG = `[{
+const CRASHED_SENT_LOG = `[{
   "attempt": {
     "row": {
       "id": "out-1",
-      "conversation_id": "dm:${KAI}",
-      "direction": "out",
+      "conversationId": "dm:${KAI}",
       "parts": [{ "type": "text", "value": "pay $10.61 to lock in yes" }],
-      "status": "sending",
-      "idempotency_key": "game:g1:charge:0",
-      "attempts": 1,
-      "not_before": "2026-11-30T10:02:00+00:00",
-      "provider_message_id": null,
-      "last_error": null,
-      "sender_handle": null,
-      "sent_at": null,
-      "created_at": "2026-11-30T10:00:00+00:00"
+      "attempts": 0
     },
-    "conversation": {
-      "is_group": false,
-      "card_sent": false,
-      "participants": [{ "handle": "${KAI}" }],
-      "provider_chats": null
+    "destination": {
+      "isGroup": false,
+      "introduced": false,
+      "handles": ["${KAI}"]
     },
     "parts": [{ "type": "contact" }, { "type": "text", "value": "pay $10.61 to lock in yes" }],
     "introduced": true
   },
   "sent": { "chatId": "${KAI_CHAT}", "messageId": "guid-old" }
 }]`;
-
 class RecordingSender implements Sender {
   readonly sends: { target: Target; parts: Part[] }[] = [];
 
@@ -75,13 +64,13 @@ function withCard(parts: Part[], where: FirstMessage): Introduced {
   return { parts: [{ type: "contact" }, ...parts], introduced: true };
 }
 
-test("a sent log written before Parley is still recorded, not resent", async () => {
+test("a sent log left by a crash is recorded, not resent", async () => {
   const store = new MemoryStore();
   const conversationId = await store.conversationWith([KAI]);
   const parts: Part[] = [{ type: "text", value: "pay $10.61 to lock in yes" }];
   await store.enqueue({ conversationId, parts, idempotencyKey: "game:g1:charge:0" });
   const sender = new RecordingSender();
-  const sentLog = new FixtureSentLog(OLD_SENT_LOG);
+  const sentLog = new FixtureSentLog(CRASHED_SENT_LOG);
   const outbox = new Outbox({ store, sender, sentLog, introduce: withCard });
   await outbox.drain();
   assert.equal(sender.sends.length, 0, "never sent twice");

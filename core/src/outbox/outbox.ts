@@ -7,14 +7,7 @@ import type { Destination, Outbound, OutboundRow, OutboxStore } from "../store/t
 import type { Part } from "../text/parts";
 import { SendError } from "../transport/send-error";
 import type { Sender, Sent, Target } from "../transport/types";
-import {
-  fromSentRecord,
-  MemorySentLog,
-  toSentRecord,
-  type Attempt,
-  type Attempted,
-  type SentLog,
-} from "./sent-log";
+import { MemorySentLog, type Attempt, type Attempted, type SentLog } from "./sent-log";
 import type { Introduced, Introducer, OutboxLike, SendInput } from "./types";
 
 export type OutboxOptions = {
@@ -158,14 +151,13 @@ export class Outbox implements OutboxLike {
       return;
     }
     this.loaded = true;
-    for (const record of await this.sentLog.load()) {
-      const attempted = fromSentRecord(record);
+    for (const attempted of await this.sentLog.load()) {
       this.unrecorded.set(attempted.attempt.row.id, attempted);
     }
   }
 
   private async saveSentLog(): Promise<void> {
-    await this.sentLog.save([...this.unrecorded.values()].map(toSentRecord));
+    await this.sentLog.save([...this.unrecorded.values()]);
   }
 
   private async trySend(attempt: Attempt): Promise<Sent | null> {
