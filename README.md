@@ -1,0 +1,80 @@
+# Parley
+
+Parley is a small SDK for chat bots that live in group chats and DMs: a transport delivers
+messages, one fixed pipeline routes them to commands and plugins, and everything the bot says
+goes through a durable outbox (one send at a time per conversation, retries, never sent twice).
+Mushy (`apps/bot`) is built on it. Design notes and history: `docs/parley/DESIGN.md`.
+
+Packages are workspace TS source with no build step, imported by name through their index.
+
+| Package | What it owns | Runs on |
+|---|---|---|
+| `@parley/core` | Text helpers (also at `@parley/core/text`), `Part`/`Inbound`/`Transport`, commands, `Chat`/`Context`, `createBot` (router pipeline, plugin hooks, gates, timers, per-chat lanes), the `Outbox`, store interfaces + `MemoryStore`, the error reporter. Imports nothing. | anywhere |
+| `@parley/plugins` | `drafts`, `names`, `intro`, `groups`, `access`, `help`, each with its store interface and a memory store. Built only on core's hooks; every text is an option. | anywhere |
+| `@parley/supabase` | Every core and plugin store on Supabase (`supabaseStores`), `enqueue`/`conversationWith` for other services, Realtime wake-ups. `@parley/supabase/testing`: `FakeSupabase`. | Node, Workers |
+| `@parley/imessage` | This Mac's Messages as a `Transport` (+ chat history and group rosters), the sent log file, contact cards, the private API helper (`@parley/imessage/helper`). | Node on macOS |
+| `@parley/testing` | `memoryWorld`, `FakeTransport`, `RecordingOutbox`, `Inbounds`, `TestClock`, `readOut`, the store contract. Test files only. | anywhere |
+
+## Quick start
+
+```ts
+import { createBot, createTrigger, type Context } from "@parley/core";
+import { help, intro } from "@parley/plugins";
+import { supabaseStores } from "@parley/supabase";
+import { createIMessage, FileSentLog } from "@parley/imessage";
+
+const stores = supabaseStores(supabaseClient);
+const bot = createBot({
+  stores,
+  trigger: createTrigger("parley"),
+  transport: createIMessage(),
+  sentLog: new FileSentLog("/path/to/sent-not-recorded.json"),
+  plugins: [
+    intro({ introduction: { kind: "line", text: "hi, i'm parley" }, card: false }),
+    help({}),
+  ],
+});
+
+bot.command({ name: "ping", words: ["ping"], help: "parley ping", run: replyPong });
+await bot.start();
+
+async function replyPong(ctx: Context): Promise<void> {
+  await ctx.reply("pong");
+}
+```
+
+"parley ping" in any chat now answers "pong", and "parley help" lists the commands. For tests,
+swap the stores for `memoryWorld().stores` and the transport for `new FakeTransport()` from
+`@parley/testing`, then drive it with `transport.emit(new Inbounds().text(handle, "parley ping"))`
+or call `bot.handle(event)` directly.
+
+## Writing a plugin
+
+A plugin is an object with a `name` and any of the hooks in `Plugin` (`@parley/core`):
+
+```ts
+import type { Context, Plugin, PluginApi } from "@parley/core";
+
+export class Shout implements Plugin {
+  readonly name = "shout";
+
+  setup(api: PluginApi) {
+    api.command({ name: "shout", words: ["shout"], run: this.shout });
+  }
+
+  shout = async (ctx: Context) => {
+    await ctx.reply("HELLO");
+  };
+}
+```
+
+- `setup(api)` registers commands, reaction actions, middleware, timers (`api.every`), gates and
+  start-up work (`api.onStart`). `api.chat` sends anywhere; `api.reporter` logs errors.
+- Routing hooks, in pipeline order: `firstLook`/`beforeRoute`/`afterRoute` (see every event),
+  `mayExpect`/`expect` (claim a text as the answer to a question you asked), `mayOverhear`/
+  `overhear` (act on a text not addressed to the bot), `unmatched` (a text for the bot that no
+  command parsed), `afterTurn`. The cheap `may…`/`firstLook` checks run from memory so a text
+  nobody wants costs no store calls.
+- `introduce` rewrites a conversation's first outgoing message (one plugin at most).
+- Keep the plugin free of any app: take its store as an interface (with a memory version for
+  tests) and every user-visible text as an option with a neutral default.
