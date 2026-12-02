@@ -11,19 +11,18 @@ Packages are workspace TS source with no build step, imported by name through th
 |---|---|---|
 | `@parley/core` | Text helpers (also at `@parley/core/text`), `Part`/`Inbound`/`Transport`, commands, `Chat`/`Context`, `createBot` (router pipeline, plugin hooks, gates, timers, per-chat lanes), the `Outbox`, store interfaces + `MemoryStore`, the error reporter. Imports nothing. | anywhere |
 | `@parley/plugins` | `drafts`, `names`, `intro`, `groups`, `access`, `help`, each with its store interface and a memory store. Built only on core's hooks; every text is an option. | anywhere |
-| `@parley/supabase` | Every core and plugin store on Supabase (`supabaseStores`), `enqueue`/`conversationWith` for other services, Realtime wake-ups. `@parley/supabase/testing`: `FakeSupabase`. | Node, Workers |
 | `@parley/imessage` | This Mac's Messages as a `Transport` (+ chat history and group rosters), the sent log file, contact cards, the private API helper (`@parley/imessage/helper`). | Node on macOS |
 | `@parley/testing` | `memoryWorld`, `FakeTransport`, `RecordingOutbox`, `Inbounds`, `TestClock`, `readOut`, the store contract. Test files only. | anywhere |
 
 ## Quick start
 
 ```ts
-import { createBot, createTrigger, type Context } from "@parley/core";
+import { createBot, createTrigger, MemoryStore, type Context } from "@parley/core";
 import { help, intro } from "@parley/plugins";
-import { supabaseStores } from "@parley/supabase";
 import { createIMessage, FileSentLog } from "@parley/imessage";
 
-const stores = supabaseStores(supabaseClient);
+const memory = new MemoryStore();
+const stores = { inbox: memory, people: memory, outbox: memory };
 const bot = createBot({
   stores,
   trigger: createTrigger("parley"),
@@ -47,6 +46,14 @@ async function replyPong(ctx: Context): Promise<void> {
 swap the stores for `memoryWorld().stores` and the transport for `new FakeTransport()` from
 `@parley/testing`, then drive it with `transport.emit(new Inbounds().text(handle, "parley ping"))`
 or call `bot.handle(event)` directly.
+
+## Storage
+
+Parley owns no database. It defines the store interfaces (`CoreStores` in `@parley/core`: the
+inbox, people and the outbox; each plugin exports its own, such as `DraftStore`) and ships
+`MemoryStore` plus a memory store per plugin. A real app implements those interfaces on its
+own tables. Mushy's live in `@mushy/core/storage`, on Supabase, and run the same
+`CORE_STORE_CONTRACT` from `@parley/testing` that `MemoryStore` passes.
 
 ## Writing a plugin
 
