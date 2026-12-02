@@ -37,7 +37,7 @@ export interface Sender {
 }
 
 export interface Transport extends Sender {
-  readonly capabilities?: Capabilities;
+  readonly capabilities: Capabilities;
   watch(onEvent: (event: Inbound) => void): Promise<void>;
   close(): Promise<void>;
 }

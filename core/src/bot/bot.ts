@@ -168,7 +168,7 @@ export class Bot<X extends object = object> {
   }
 
   get capabilities(): Capabilities | null {
-    if (!this.transport || !this.transport.capabilities) {
+    if (!this.transport) {
       return null;
     }
     return this.transport.capabilities;
@@ -260,57 +260,57 @@ class BotApi<X extends object> implements PluginApi<X> {
     return this.bot.capabilities;
   }
 
-  command<A>(spec: CommandSpec<A, X>) {
+  readonly command = <A>(spec: CommandSpec<A, X>) => {
     this.registry.addPluginCommand(command<A, X>(spec));
-  }
+  };
 
-  action(actionName: string, handler: ActionHandler) {
+  readonly action = (actionName: string, handler: ActionHandler) => {
     this.bot.action(actionName, handler);
-  }
+  };
 
-  use(middleware: Middleware) {
+  readonly use = (middleware: Middleware) => {
     this.bot.use(middleware);
-  }
+  };
 
-  every(ms: number, label: string, run: () => Promise<unknown>) {
+  readonly every = (ms: number, label: string, run: () => Promise<unknown>) => {
     this.bot.every(ms, label, run);
-  }
+  };
 
-  onStart(run: () => Promise<unknown>) {
+  readonly onStart = (run: () => Promise<unknown>) => {
     this.bot.onStart(run);
-  }
+  };
 
-  gate(gate: Gate) {
+  readonly gate = (gate: Gate) => {
     this.bot.onlyWhen(gate);
-  }
+  };
 
-  commands() {
+  readonly commands = () => {
     return this.bot.commands();
-  }
+  };
 
-  named(name: string) {
+  readonly named = (name: string) => {
     return this.bot.named(name);
-  }
+  };
 
-  notes() {
+  readonly notes = () => {
     return this.bot.notes();
-  }
+  };
 
-  run(group: Context, here: Context, cmd: Command<unknown, X>, args: unknown) {
+  readonly run = (group: Context, here: Context, cmd: Command<unknown, X>, args: unknown) => {
     return this.registry.run(group, here, cmd, args);
-  }
+  };
 
-  refusalFor(here: Context, cmd: Command<unknown, X>) {
+  readonly refusalFor = (here: Context, cmd: Command<unknown, X>) => {
     return this.registry.wrongPlace(here, cmd);
-  }
+  };
 
-  allowsGroup(chatId: string, members: string[]) {
+  readonly allowsGroup = (chatId: string, members: string[]) => {
     return this.bot.allowsGroup(chatId, members);
-  }
+  };
 
-  record(event: Inbound) {
+  readonly record = (event: Inbound) => {
     return this.bot.record(event);
-  }
+  };
 }
 
 class InboundLanes {

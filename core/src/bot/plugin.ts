@@ -91,17 +91,22 @@ export type PluginApi<X extends object = object> = {
   readonly reporter: Reporter;
   readonly now: () => number;
   readonly capabilities: Capabilities | null;
-  command<A>(spec: CommandSpec<A, X>): void;
-  action(name: string, handler: ActionHandler): void;
-  use(middleware: Middleware): void;
-  every(ms: number, label: string, run: () => Promise<unknown>): void;
-  onStart(run: () => Promise<unknown>): void;
-  gate(gate: Gate): void;
-  commands(): Command<unknown, X>[];
-  named(name: string): Command<unknown, X> | undefined;
-  notes(): readonly string[];
-  run(group: Context, here: Context, cmd: Command<unknown, X>, args: unknown): Promise<unknown>;
-  refusalFor(here: Context, cmd: Command<unknown, X>): string | null;
-  allowsGroup(chatId: string, members: string[]): Promise<boolean>;
-  record(event: Inbound): Promise<Recorded | null>;
+  readonly command: <A>(spec: CommandSpec<A, X>) => void;
+  readonly action: (name: string, handler: ActionHandler) => void;
+  readonly use: (middleware: Middleware) => void;
+  readonly every: (ms: number, label: string, run: () => Promise<unknown>) => void;
+  readonly onStart: (run: () => Promise<unknown>) => void;
+  readonly gate: (gate: Gate) => void;
+  readonly commands: () => Command<unknown, X>[];
+  readonly named: (name: string) => Command<unknown, X> | undefined;
+  readonly notes: () => readonly string[];
+  readonly run: (
+    group: Context,
+    here: Context,
+    cmd: Command<unknown, X>,
+    args: unknown,
+  ) => Promise<unknown>;
+  readonly refusalFor: (here: Context, cmd: Command<unknown, X>) => string | null;
+  readonly allowsGroup: (chatId: string, members: string[]) => Promise<boolean>;
+  readonly record: (event: Inbound) => Promise<Recorded | null>;
 };
