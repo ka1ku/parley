@@ -11,6 +11,7 @@ import {
   type DraftsOptions,
   type Slots,
 } from "../src/index";
+import { dmChatOf } from "@parley/testing";
 import { Inbounds, KAI, TestClock, worldWith } from "./world";
 
 type BetArgs = { side: string; amount: number };
@@ -205,7 +206,7 @@ test("drafts: a failed preload is reported and tried again on the next event", a
   const inbound = new Inbounds();
   await world.bot.handle(inbound.dm(KAI, "parley lets bet"));
   assert.deepEqual(world.errors, ["open drafts"]);
-  assert.equal(await plugin.isAsking({ chatId: `dm-${KAI}`, handle: KAI }), true);
+  assert.equal(await plugin.isAsking({ chatId: dmChatOf(KAI), handle: KAI }), true);
   await plugin.reload();
   assert.equal(store.failures, 0);
   assert.equal(world.errors.length, 1);

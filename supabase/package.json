@@ -16,5 +16,8 @@
     "@parley/core": "*",
     "@parley/plugins": "*",
     "@supabase/supabase-js": "^2.118.0"
+  },
+  "devDependencies": {
+    "@parley/testing": "*"
   }
 }

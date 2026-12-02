@@ -16,7 +16,7 @@ const PAY_LINK: Part[] = [
 ];
 const NAME_QUESTION: Part = { type: "text", value: "what should i call you?", asksName: true };
 const REACT_TO: Part = { type: "text", value: "thumbs up this", react: true };
-const JORDAN = { text: "Jordan", address: JO, start: 0, length: 6 };
+const JORDAN = { name: "Jordan", address: JO };
 
 function cardBot(card: boolean) {
   return worldWith<object>([intro({ introduction: CARD, card })]);

@@ -6,9 +6,9 @@ import { Inbounds, JO, KAI, SAM, TestClock, worldWith } from "./world";
 
 const DAY_MS = 24 * 60 * 60_000;
 const ASK_AGAIN = ["still need a name", "what name should i use?"];
-const JORDAN = { text: "Jordan", address: JO, start: 13, length: 6 };
-const SAM_TAG = { text: "Sam", address: SAM, start: 20, length: 3 };
-const BOT_TAG = { text: "parley bot", address: "+15550009999", start: 24, length: 10 };
+const JORDAN = { name: "Jordan", address: JO };
+const SAM_TAG = { name: "Sam", address: SAM };
+const BOT_TAG = { name: "parley bot", address: "+15550009999" };
 
 class ReadsLastWord implements NameReader {
   readonly heard: string[] = [];
@@ -77,7 +77,7 @@ test("names: tags teach names, never the sender's, never over an existing person
   const people = new Map<string, MemoryPerson>([[SAM, { handle: SAM, name: "Samwise" }]]);
   const { bot } = namesWorld(people, { ask: false });
   const inbound = new Inbounds();
-  const self = { text: "Kai", address: KAI, start: 7, length: 3 };
+  const self = { name: "Kai", address: KAI };
   const tags = [self, JORDAN, SAM_TAG, BOT_TAG];
   await bot.handle(inbound.tagged(KAI, "parley Kai hey Jordan Sam parley bot ping", tags));
   assert.deepEqual([...people.keys()].sort(), [JO, SAM].sort());

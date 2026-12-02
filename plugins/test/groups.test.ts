@@ -24,7 +24,7 @@ class ScriptedRoster implements Roster {
 
 function groupsWorld(roster: Roster | null, more: GroupsSetup = {}) {
   const clock = new TestClock(START);
-  const store = new MemoryStore({ now: clock.now });
+  const store = new MemoryStore({ now: clock.read });
   const groupStore = new MemoryGroupStore(store);
   const plugin = groups<object>({ store: groupStore, roster, introduction: HELLO, ...more });
   const plugins: Plugin<object>[] = [plugin, ...extraPlugins(more)];

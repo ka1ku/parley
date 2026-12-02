@@ -187,6 +187,9 @@ export class FakeSupabase {
 
   private recordInbound(args: Row): Row[] {
     this.recorded.push(args);
+    if (this.world.inbound.some((row) => row.p_message_id === args.p_message_id)) {
+      return [];
+    }
     this.learnChat(args.p_chat_id as string);
     this.inboundCount += 1;
     const id = `in-${this.inboundCount}`;
@@ -417,7 +420,7 @@ export class FakeQuery {
   private sentMessageRows(guid: unknown): Row[] {
     const queued = this.db.world.queued.find((one) => one.provider_message_id === guid);
     if (queued) {
-      return [{ ...queued, message_actions: null }];
+      return [{ message_actions: null, ...queued }];
     }
     const outbound = Object.values(this.db.world.outbound);
     const hit = outbound.find((message) => message.guid === guid);
@@ -453,6 +456,11 @@ export class FakeQuery {
   }
 
   private saveAction(value: Row, options: UpsertOptions) {
+    const queued = this.db.world.queued.find((row) => row.id === value.message_id);
+    if (queued) {
+      this.saveQueuedAction(queued, value, options);
+      return;
+    }
     const message = this.db.world.outbound[value.message_id as string];
     if (!message) {
       return;
@@ -461,6 +469,14 @@ export class FakeQuery {
       return;
     }
     message.action = { action: value.action as string, data: dataOf(value.data) };
+  }
+
+  private saveQueuedAction(queued: Row, value: Row, options: UpsertOptions) {
+    const kept = queued.message_actions !== undefined && queued.message_actions !== null;
+    if (kept && options.ignoreDuplicates) {
+      return;
+    }
+    queued.message_actions = { action: value.action, data: dataOf(value.data) };
   }
 
   private saveFollowUp(value: Row) {

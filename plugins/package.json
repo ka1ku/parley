@@ -13,5 +13,8 @@
   },
   "dependencies": {
     "@parley/core": "*"
+  },
+  "devDependencies": {
+    "@parley/testing": "*"
   }
 }
