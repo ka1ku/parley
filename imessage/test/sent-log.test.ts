@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readFile, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
 import type { SentRecord } from "@parley/core";
 import { FileSentLog } from "../src/index";
@@ -59,4 +59,26 @@ test("the file sent log loads a file written before Parley as it was", async () 
   assert.equal(loaded[0].attempt.row.conversation_id, `dm:${KAI}`);
   assert.equal(loaded[0].sent.messageId, "guid-old");
   assert.equal(await readFile(path, "utf8"), OLD_SENT_LOG);
+});
+
+async function modeOf(path: string): Promise<number> {
+  return (await stat(path)).mode & 0o777;
+}
+
+test("the file sent log is readable only by its owner", async () => {
+  const path = await logPath();
+  await new FileSentLog(path).save([]);
+  assert.equal(await modeOf(dirname(path)), 0o700);
+  assert.equal(await modeOf(path), 0o600);
+});
+
+test("saving tightens a sent log and folder left open by an older version", async () => {
+  const path = await logPath();
+  await mkdir(dirname(path), { recursive: true, mode: 0o755 });
+  await writeFile(path, "[]", { mode: 0o644 });
+  await chmod(dirname(path), 0o755);
+  await chmod(path, 0o644);
+  await new FileSentLog(path).save([]);
+  assert.equal(await modeOf(dirname(path)), 0o700);
+  assert.equal(await modeOf(path), 0o600);
 });

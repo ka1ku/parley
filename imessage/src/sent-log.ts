@@ -1,15 +1,21 @@
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { chmod, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { SingleFlight, type SentLog, type SentRecord } from "@parley/core";
+
+const PRIVATE_FOLDER = 0o700;
+const PRIVATE_FILE = 0o600;
 
 export class FileSentLog implements SentLog {
   private latest: SentRecord[] = [];
 
   private readonly writeLatest = async () => {
     const snapshot = JSON.stringify(this.latest);
-    await mkdir(dirname(this.path), { recursive: true });
+    const folder = dirname(this.path);
+    await mkdir(folder, { recursive: true, mode: PRIVATE_FOLDER });
+    await chmod(folder, PRIVATE_FOLDER);
     const temporary = `${this.path}.tmp`;
-    await writeFile(temporary, snapshot);
+    await writeFile(temporary, snapshot, { mode: PRIVATE_FILE });
+    await chmod(temporary, PRIVATE_FILE);
     await rename(temporary, this.path);
   };
 

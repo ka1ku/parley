@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { test } from "node:test";
@@ -80,4 +80,11 @@ test("the written card embeds the photo, folded like an iPhone export", async ()
   assert.ok(lines.every((line) => line.length <= 75));
   assert.ok(lines.filter((line) => line.startsWith(" ")).every(isFoldedLine));
   assert.ok(!text.includes("EMAIL"));
+});
+
+test("the written card is readable only by its owner", async () => {
+  const photo = await photoFile();
+  const path = await writeContactCard(CARD, { photo, dir: join(dirname(photo), "private") });
+  assert.equal((await stat(path)).mode & 0o777, 0o600);
+  assert.equal((await stat(dirname(path))).mode & 0o777, 0o700);
 });

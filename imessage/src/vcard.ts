@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { chmod, mkdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -9,6 +9,8 @@ export type ContactCardOptions = { photo: string | URL; dir?: string };
 const PRODID = "PRODID:-//Apple Inc.//iPhone OS 26.3.1//EN";
 const DEFAULT_CARD_FILE_NAME = "contact";
 const DEFAULT_CARD_DIR = join(tmpdir(), "parley");
+const PRIVATE_FOLDER = 0o700;
+const PRIVATE_FILE = 0o600;
 
 export function vcard(card: Card, photoJpeg?: Uint8Array): string {
   const lines = [
@@ -35,9 +37,10 @@ export async function writeContactCard(
   card: Card,
   { photo, dir = DEFAULT_CARD_DIR }: ContactCardOptions,
 ): Promise<string> {
-  await mkdir(dir, { recursive: true });
+  await mkdir(dir, { recursive: true, mode: PRIVATE_FOLDER });
   const file = join(dir, `${cardFileName(card.name)}.vcf`);
-  await writeFile(file, vcard(card, await readFile(photo)));
+  await writeFile(file, vcard(card, await readFile(photo)), { mode: PRIVATE_FILE });
+  await chmod(file, PRIVATE_FILE);
   return file;
 }
 
