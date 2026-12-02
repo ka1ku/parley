@@ -1,4 +1,4 @@
-export { NAME_COMMAND, type NameArgs } from "./name-command";
+export { NAME_COMMAND } from "./name-command";
 export { names, Names, type NamesOptions } from "./names";
 export type {
   NameHold,
@@ -6,6 +6,5 @@ export type {
   NameStore,
   NameTexts,
   Person,
-  QuietWhile,
 } from "./types";
 export { MemoryNameStore } from "./memory";

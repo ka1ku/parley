@@ -1,5 +1,4 @@
 export { drafts, Drafts, type DraftsOptions } from "./drafts";
-export { sharesAWord } from "./fill";
 export type {
   Draft,
   DraftPatterns,
@@ -15,4 +14,4 @@ export type {
   Slots,
   Turn,
 } from "./types";
-export { MemoryDraftStore, type MemoryDraftRow } from "./memory";
+export { MemoryDraftStore } from "./memory";
