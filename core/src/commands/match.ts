@@ -1,4 +1,4 @@
-import type { Trigger } from "../text/trigger";
+import type { Trigger } from "../utils/trigger";
 import type { Command, CommandCore, Input } from "./command";
 
 export type ExactMatch<X extends object> = { command: Command<unknown, X>; args: unknown };

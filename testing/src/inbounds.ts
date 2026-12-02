@@ -1,4 +1,5 @@
 import type { Inbound, InboundPart, Mention } from "@parley/core";
+import { ChatUtils } from "./utils/chats";
 
 export type ReactionKind = "like" | "dislike" | "love" | "laugh";
 
@@ -12,10 +13,6 @@ const REACTION_EMOJI: Record<ReactionKind, string> = {
   love: "❤️",
   laugh: "😂",
 };
-
-export function dmChatOf(handle: string): string {
-  return `any;-;${handle}`;
-}
 
 export class Inbounds {
   private count = 0;
@@ -49,7 +46,7 @@ export class Inbounds {
   };
 
   readonly dm = (from: string, value: string): Inbound => {
-    return this.text(from, value, { chatId: dmChatOf(from), isGroup: false });
+    return this.text(from, value, { chatId: ChatUtils.dmChatOf(from), isGroup: false });
   };
 
   readonly group = (from: string, value: string, chatId?: string): Inbound => {

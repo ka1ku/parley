@@ -1,4 +1,4 @@
-import type { Part } from "../text/parts";
+import type { Part } from "../utils/parts";
 import type { OutboundMessage } from "../chat/context";
 
 export type SendInput = {

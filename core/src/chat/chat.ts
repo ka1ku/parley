@@ -1,9 +1,9 @@
 import type { OutboxLike } from "../outbox/types";
 import type { ActionStore, PeopleStore } from "../store/types";
-import type { Json } from "../text/json";
-import { textParts, type Part } from "../text/parts";
-import { nameTags, tag, unnamedTags, untag } from "../text/tags";
-import type { Trigger } from "../text/trigger";
+import type { Json } from "../utils/json";
+import { type Part, PartUtils } from "../utils/parts";
+import { TagUtils } from "../utils/tags";
+import type { Trigger } from "../utils/trigger";
 import { replyParts, type Chat } from "./context";
 
 type SendOnly = Pick<OutboxLike, "send">;
@@ -84,12 +84,12 @@ class ChatSender implements Chat {
   };
 
   name = (handle: string) => {
-    return tag(handle);
+    return TagUtils.tag(handle);
   };
 
   plain = async (text: string) => {
-    const names = await this.people.names(unnamedTags(text));
-    return untag(text, names).text;
+    const names = await this.people.names(TagUtils.unnamedTags(text));
+    return TagUtils.untag(text, names).text;
   };
 
   private guard(parts: Part[]) {
@@ -105,7 +105,7 @@ class ChatSender implements Chat {
 }
 
 async function named(store: PeopleStore, parts: Part[]): Promise<Part[]> {
-  const tagged = parts.flatMap((part) => (part.type === "text" ? unnamedTags(part.value) : []));
+  const tagged = parts.flatMap(unnamedTagsIn);
   const handles = [...new Set(tagged)];
   if (!handles.length) {
     return parts;
@@ -118,7 +118,7 @@ function withNames(part: Part, names: Names): Part {
   if (part.type !== "text") {
     return part;
   }
-  return { ...part, value: nameTags(part.value, names) };
+  return { ...part, value: TagUtils.nameTags(part.value, names) };
 }
 
 function withConfetti(texts: string[]): Part[] {
@@ -126,7 +126,14 @@ function withConfetti(texts: string[]): Part[] {
   if (first === undefined) {
     throw new Error("a celebration needs a text");
   }
-  return [{ type: "text", value: first, effect: "confetti" }, ...textParts(rest)];
+  return [{ type: "text", value: first, effect: "confetti" }, ...PartUtils.textParts(rest)];
+}
+
+function unnamedTagsIn(part: Part): string[] {
+  if (part.type !== "text") {
+    return [];
+  }
+  return TagUtils.unnamedTags(part.value);
 }
 
 function withOptionalLink(parts: Part[], link: string | undefined): Part[] {

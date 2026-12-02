@@ -1,16 +1,18 @@
-export async function eachLimited<Item>(
-  items: Item[],
-  limit: number,
-  work: (item: Item) => Promise<void>,
-): Promise<void> {
-  const queue = new WorkQueue(items, work);
-  const workers = Math.min(limit, items.length);
-  const running: Promise<void>[] = [];
-  for (let i = 0; i < workers; i++) {
-    running.push(queue.worker());
+export class ConcurrencyUtils {
+  static async eachLimited<Item>(
+    items: Item[],
+    limit: number,
+    work: (item: Item) => Promise<void>,
+  ): Promise<void> {
+    const queue = new WorkQueue(items, work);
+    const workers = Math.min(limit, items.length);
+    const running: Promise<void>[] = [];
+    for (let i = 0; i < workers; i++) {
+      running.push(queue.worker());
+    }
+    await Promise.all(running);
+    queue.throwFirstError();
   }
-  await Promise.all(running);
-  queue.throwFirstError();
 }
 
 class WorkQueue<Item> {

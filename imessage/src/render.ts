@@ -1,4 +1,4 @@
-import { unnamedTags, untag, type TaggedText } from "@parley/core";
+import { type TaggedText, TagUtils } from "@parley/core";
 
 export type Rendered = { text: string; mentions?: TaggedText["mentions"] };
 
@@ -14,7 +14,7 @@ export class Renderer {
   constructor(private readonly source: NicknameSource) {}
 
   async render(part: { value: string }, isGroup: boolean): Promise<Rendered> {
-    const handles = unnamedTags(part.value);
+    const handles = TagUtils.unnamedTags(part.value);
     const nicknames = await Promise.all(handles.map(this.nickname));
     const shared: Record<string, string> = {};
     for (const [index, handle] of handles.entries()) {
@@ -23,7 +23,7 @@ export class Renderer {
         shared[handle] = nickname;
       }
     }
-    const { text, mentions } = untag(part.value, shared);
+    const { text, mentions } = TagUtils.untag(part.value, shared);
     if (isGroup && mentions.length) {
       return { text, mentions };
     }

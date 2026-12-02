@@ -6,7 +6,7 @@
   "description": "Parley core: transport interface, inbound routing, commands, the outbox, plugin hooks and storage interfaces. No database, no iMessage, no AI.",
   "exports": {
     ".": "./src/index.ts",
-    "./text": "./src/text/index.ts"
+    "./utils": "./src/utils/index.ts"
   },
   "scripts": {
     "test": "node --import tsx --test test/*.test.ts",

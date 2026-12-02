@@ -13,7 +13,7 @@ import {
   type Target,
   type Transport,
 } from "@parley/core";
-import { recentText, toInbound } from "./inbound";
+import { InboundUtils } from "./utils/inbound";
 import { Renderer, type Rendered } from "./render";
 
 export type KitSdk = Pick<
@@ -103,7 +103,7 @@ export class IMessageTransport implements Transport, History, Roster {
   recent = async (chatId: string, since: Date, limit: number): Promise<RecentText[]> => {
     const rows = await this.sdk.getMessages({ chatId, since, excludeReactions: true, limit });
     const oldestFirst = [...rows].reverse();
-    return oldestFirst.flatMap(recentText);
+    return oldestFirst.flatMap(InboundUtils.recentText);
   };
 
   private async deliverAll(to: string, parts: Part[], isGroup: boolean): Promise<void> {
@@ -221,7 +221,7 @@ class Watcher {
   constructor(private readonly onEvent: (event: Inbound) => void) {}
 
   enqueue = (message: Message): void => {
-    const event = toInbound(message);
+    const event = InboundUtils.toInbound(message);
     if (!event) {
       return;
     }

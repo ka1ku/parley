@@ -9,15 +9,15 @@ Packages are workspace TS source with no build step, imported by name through th
 
 | Package | What it owns | Runs on |
 |---|---|---|
-| `@parley/core` | Text helpers (also at `@parley/core/text`), `Part`/`Inbound`/`Transport`, commands, `Chat`/`Context`, `createBot` (router pipeline, plugin hooks, gates, timers, per-chat lanes), the `Outbox`, store interfaces + `MemoryStore`, the error reporter. Imports nothing. | anywhere |
+| `@parley/core` | Utils classes (`TagUtils`, `PartUtils`, `TriggerUtils`, ... in `src/utils/`, also at `@parley/core/utils`), `Part`/`Inbound`/`Transport`, commands, `Chat`/`Context`, `createBot` (router pipeline, plugin hooks, gates, timers, per-chat lanes), the `Outbox`, store interfaces + `MemoryStore`, the error reporter. Imports nothing. | anywhere |
 | `@parley/plugins` | `drafts`, `names`, `intro`, `groups`, `access`, `help`, each with its store interface and a memory store. Built only on core's hooks; every text is an option. | anywhere |
 | `@parley/imessage` | This Mac's Messages as a `Transport` (+ chat history and group rosters), the sent log file, contact cards, the private API helper (`@parley/imessage/helper`). | Node on macOS |
-| `@parley/testing` | `memoryWorld`, `FakeTransport`, `RecordingOutbox`, `Inbounds`, `TestClock`, `readOut`, the store contract. Test files only. | anywhere |
+| `@parley/testing` | `memoryWorld`, `FakeTransport`, `RecordingOutbox`, `Inbounds`, `TestClock`, `ReadOutUtils`, `ItemUtils`, `ChatUtils`, the store contract. Test files only. | anywhere |
 
 ## Quick start
 
 ```ts
-import { createBot, createTrigger, MemoryStore, type Context } from "@parley/core";
+import { createBot, MemoryStore, TriggerUtils, type Context } from "@parley/core";
 import { help, intro } from "@parley/plugins";
 import { createIMessage, FileSentLog } from "@parley/imessage";
 
@@ -25,7 +25,7 @@ const memory = new MemoryStore();
 const stores = { inbox: memory, people: memory, outbox: memory };
 const bot = createBot({
   stores,
-  trigger: createTrigger("parley"),
+  trigger: TriggerUtils.createTrigger("parley"),
   transport: createIMessage(),
   sentLog: new FileSentLog("/path/to/sent-not-recorded.json"),
   plugins: [

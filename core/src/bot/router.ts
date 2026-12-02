@@ -7,10 +7,9 @@ import {
 } from "../chat/context";
 import { firstMatch, parsesExactly, usageReplyOf, type ExactMatch } from "../commands/match";
 import type { InboxStore, Recorded } from "../store/types";
-import { withoutMentions, type Mention } from "../text/mentions";
-import { textParts } from "../text/parts";
-import { partsText } from "../text/parts-text";
-import type { Trigger } from "../text/trigger";
+import { type Mention, MentionUtils } from "../utils/mentions";
+import { PartUtils } from "../utils/parts";
+import type { Trigger } from "../utils/trigger";
 import type { Inbound, InboundPart } from "../transport/types";
 import type {
   Address,
@@ -169,7 +168,7 @@ export class Router<X extends object = object> {
     const here = createContext(this.chat, source);
     const ctx = await this.whereToAct(event, source, here);
     const rest = this.trigger.after(part.value);
-    const bare = withoutMentions(rest, mentions);
+    const bare = MentionUtils.withoutMentions(rest, mentions);
     const exact = addressing.direct && parsesExactly(this.registry.all(), bare, { mentions });
     return { ...heard, ...addressing, rest, bare, mentions, exact, usage: null, here, ctx };
   }
@@ -214,7 +213,7 @@ export class Router<X extends object = object> {
     if (match) {
       return turn.ctx.reply(usageReplyOf(match.command, this.trigger));
     }
-    return turn.here.send(textParts(this.notUnderstood));
+    return turn.here.send(PartUtils.textParts(this.notUnderstood));
   }
 
   private async overhear(event: Inbound, part: TextPart) {
@@ -310,7 +309,7 @@ export class Router<X extends object = object> {
     if (parts === null) {
       return null;
     }
-    return partsText(parts);
+    return PartUtils.partsText(parts);
   }
 
   private unheard(event: Inbound, address: Address): boolean {

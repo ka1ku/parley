@@ -24,8 +24,17 @@ export const DEFAULT_GREETINGS: readonly string[] = [
   "yeah",
 ];
 
-export function createTrigger(word: string, options: TriggerOptions = {}): Trigger {
-  return new WordTrigger(word, greetingsOf(options));
+export class TriggerUtils {
+  static createTrigger(word: string, options: TriggerOptions = {}): Trigger {
+    return new WordTrigger(word, TriggerUtils.greetingsOf(options));
+  }
+
+  private static greetingsOf(options: TriggerOptions): readonly string[] {
+    if (options.greetings === undefined) {
+      return DEFAULT_GREETINGS;
+    }
+    return options.greetings;
+  }
 }
 
 class WordTrigger implements Trigger {
@@ -57,11 +66,4 @@ class WordTrigger implements Trigger {
     }
     return text.replace(this.anywhere, " ").replace(/\s+/g, " ").trim();
   };
-}
-
-function greetingsOf(options: TriggerOptions): readonly string[] {
-  if (options.greetings === undefined) {
-    return DEFAULT_GREETINGS;
-  }
-  return options.greetings;
 }

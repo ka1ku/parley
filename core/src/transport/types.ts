@@ -1,5 +1,5 @@
-import type { Mention } from "../text/mentions";
-import type { Part, TextEffect } from "../text/parts";
+import type { Mention } from "../utils/mentions";
+import type { Part, TextEffect } from "../utils/parts";
 
 export type Target = { chatId?: string; handles: string[]; isGroup: boolean };
 

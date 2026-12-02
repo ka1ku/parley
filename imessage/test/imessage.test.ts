@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { SendError, tag, type Inbound } from "@parley/core";
-import { createIMessage, recentText, toInbound } from "../src/index";
+import { type Inbound, SendError, TagUtils } from "@parley/core";
+import { createIMessage, InboundUtils } from "../src/index";
 
 type SendRequest = {
   to: string;
@@ -281,7 +281,7 @@ test("a text marked as a reply goes out as an inline reply to the part before it
 test(
   "tags go out as @mentions in a group, using a shared nickname for someone unnamed",
   async () => {
-    const value = `${tag(KAI, { [KAI]: "Kai" })} vs ${tag(JORDAN)}`;
+    const value = `${TagUtils.tag(KAI, { [KAI]: "Kai" })} vs ${TagUtils.tag(JORDAN)}`;
     const fake = new FakeSdk([chatRow("guid-1", GROUP, "Kai vs Jordan")], { [JORDAN]: "Jordan" });
     const result = await createIMessage(asSdk(fake), NO_WAIT).send(groupTarget(), [text(value)]);
     assert.deepEqual(fake.sent, MENTIONS_SENT);
@@ -299,12 +299,12 @@ test("a text with an effect asks the kit to send it with that effect", async () 
 test("in a DM a tag is just the name", async () => {
   const fake = new FakeSdk();
   const transport = createIMessage(asSdk(fake), NO_WAIT);
-  await transport.send(dmTarget(KAI), [text(`sent you $5, ${tag(KAI)}`)]);
+  await transport.send(dmTarget(KAI), [text(`sent you $5, ${TagUtils.tag(KAI)}`)]);
   assert.deepEqual(fake.sent, [{ to: KAI, text: "sent you $5, (555) 000-1111" }]);
 });
 
 test("keeps a group text with its chat and sender", () => {
-  assert.deepEqual(toInbound(row), GROUP_STATUS);
+  assert.deepEqual(InboundUtils.toInbound(row), GROUP_STATUS);
 });
 
 test("every group's membership comes from chat.db in one read", async () => {
@@ -317,60 +317,63 @@ test("every group's membership comes from chat.db in one read", async () => {
 test("an inline reply carries the guid of the message it replied to", () => {
   const reply = { ...row, text: "whos in", threadRootMessageId: "guid-42" };
   const parts = [{ type: "text", value: "whos in" }];
-  assert.deepEqual(toInbound(reply), { ...GROUP_STATUS, parts, replyTo: "guid-42" });
+  assert.deepEqual(InboundUtils.toInbound(reply), { ...GROUP_STATUS, parts, replyTo: "guid-42" });
 });
 
 test("maps a 👍 tapback to its bare target guid so it can be matched to our message", () => {
-  assert.deepEqual(toInbound(tapback())?.parts, [
+  assert.deepEqual(InboundUtils.toInbound(tapback())?.parts, [
     { type: "reaction", emoji: "👍", targetMessageId: "guid-42" },
   ]);
 });
 
 test("records an un-👍 as a removal, never as a vote", () => {
-  assert.deepEqual(toInbound(tapback({ isRemoved: true }))?.parts, [
+  assert.deepEqual(InboundUtils.toInbound(tapback({ isRemoved: true }))?.parts, [
     { type: "reaction-removed", emoji: "👍", targetMessageId: "guid-42" },
   ]);
 });
 
 test("keeps custom emoji reactions", () => {
-  assert.deepEqual(toInbound(tapback({ kind: "emoji", emoji: "🔥" }))?.parts, [
+  assert.deepEqual(InboundUtils.toInbound(tapback({ kind: "emoji", emoji: "🔥" }))?.parts, [
     { type: "reaction", emoji: "🔥", targetMessageId: "guid-42" },
   ]);
 });
 
 test("records an untargeted reaction bare", () => {
-  assert.deepEqual(toInbound(tapback({ targetMessageId: null }))?.parts, [{ type: "reaction" }]);
+  const untargeted = InboundUtils.toInbound(tapback({ targetMessageId: null }));
+  assert.deepEqual(untargeted?.parts, [{ type: "reaction" }]);
 });
 
 test("drops the attachment placeholder character but keeps the attachment", () => {
-  const parts = toInbound({ ...row, text: "￼ look", attachments: [{} as never] })?.parts;
+  const message = { ...row, text: "￼ look", attachments: [{} as never] };
+  const parts = InboundUtils.toInbound(message)?.parts;
   assert.deepEqual(parts, [{ type: "text", value: "look" }, { type: "attachment" }]);
 });
 
 test(
   "ignores our own messages, unsent ones, unknown chats and group events other than an add",
   () => {
-    assert.equal(toInbound({ ...row, isFromMe: true }), null);
-    assert.equal(toInbound({ ...row, retractedAt: new Date() }), null);
-    assert.equal(toInbound({ ...row, chatId: null }), null);
-    assert.equal(toInbound({ ...row, kind: "nameChanged" }), null);
-    assert.deepEqual(toInbound({ ...row, kind: "memberAdded" })?.parts, [{ type: "member-added" }]);
-    assert.equal(toInbound({ ...row, text: "   " }), null);
+    assert.equal(InboundUtils.toInbound({ ...row, isFromMe: true }), null);
+    assert.equal(InboundUtils.toInbound({ ...row, retractedAt: new Date() }), null);
+    assert.equal(InboundUtils.toInbound({ ...row, chatId: null }), null);
+    assert.equal(InboundUtils.toInbound({ ...row, kind: "nameChanged" }), null);
+    const added = InboundUtils.toInbound({ ...row, kind: "memberAdded" });
+    assert.deepEqual(added?.parts, [{ type: "member-added" }]);
+    assert.equal(InboundUtils.toInbound({ ...row, text: "   " }), null);
   },
 );
 
 test("never records a message it can't attribute", () => {
-  assert.equal(toInbound({ ...row, participant: null }), null);
-  assert.equal(toInbound({ ...tapback(), participant: null }), null);
+  assert.equal(InboundUtils.toInbound({ ...row, participant: null }), null);
+  assert.equal(InboundUtils.toInbound({ ...tapback(), participant: null }), null);
 });
 
 test(
   "from-me rows are Mushy's own sends and are never read, even ones that look like commands",
   () => {
     const unattributed = { ...row, isFromMe: true, participant: null, text: "mushy status" };
-    assert.equal(toInbound({ ...row, isFromMe: true }), null);
-    assert.equal(toInbound(unattributed), null);
-    assert.equal(toInbound({ ...tapback(), isFromMe: true }), null);
+    assert.equal(InboundUtils.toInbound({ ...row, isFromMe: true }), null);
+    assert.equal(InboundUtils.toInbound(unattributed), null);
+    assert.equal(InboundUtils.toInbound({ ...tapback(), isFromMe: true }), null);
   },
 );
 
@@ -381,7 +384,7 @@ test("a DM's sender is the other person", () => {
     chatKind: "dm" as const,
     participant: JORDAN,
   };
-  assert.deepEqual(toInbound(dm), DM_STATUS);
+  assert.deepEqual(InboundUtils.toInbound(dm), DM_STATUS);
 });
 
 test("watch hands the bot only rows worth reading, as events, in order", async () => {
@@ -400,9 +403,13 @@ test("watch hands the bot only rows worth reading, as events, in order", async (
 });
 
 test("recent texts keep who sent them, mark mushy's own, and skip empty or unsent ones", () => {
-  assert.deepEqual(recentText(row), [{ messageId: "guid-1", sender: KAI, text: "mushy status" }]);
+  assert.deepEqual(InboundUtils.recentText(row), [
+    { messageId: "guid-1", sender: KAI, text: "mushy status" },
+  ]);
   const own = { ...row, isFromMe: true, participant: null, text: "hey i'm mushy" };
-  assert.deepEqual(recentText(own), [{ messageId: "guid-1", sender: null, text: "hey i'm mushy" }]);
-  assert.deepEqual(recentText({ ...row, text: "￼" }), []);
-  assert.deepEqual(recentText({ ...row, retractedAt: new Date() }), []);
+  assert.deepEqual(InboundUtils.recentText(own), [
+    { messageId: "guid-1", sender: null, text: "hey i'm mushy" },
+  ]);
+  assert.deepEqual(InboundUtils.recentText({ ...row, text: "￼" }), []);
+  assert.deepEqual(InboundUtils.recentText({ ...row, retractedAt: new Date() }), []);
 });

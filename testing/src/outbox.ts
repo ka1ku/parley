@@ -1,5 +1,5 @@
 import type { MemoryStore, OutboundMessage, OutboxLike, SendInput } from "@parley/core";
-import { readOut } from "./read-out";
+import { ReadOutUtils } from "./utils/read-out";
 
 const NO_RECIPIENT = "send needs a conversationId or recipients";
 
@@ -33,11 +33,11 @@ export class RecordingOutbox implements OutboxLike {
   readonly drain = async (): Promise<void> => {};
 
   said(): string[] {
-    return this.sent.filter(isToTheChat).map(readOut);
+    return this.sent.filter(isToTheChat).map(ReadOutUtils.readOut);
   }
 
   dms(handle: string): string[] {
-    return this.sent.filter((input) => isTo(input, handle)).map(readOut);
+    return this.sent.filter((input) => isTo(input, handle)).map(ReadOutUtils.readOut);
   }
 
   private receiptAt(index: number): OutboundMessage {

@@ -1,16 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  createBot,
-  createTrigger,
-  MemoryStore,
   type Context,
+  createBot,
   type Gate,
   type Inbound,
+  MemoryStore,
   type OutboxLike,
   type Plugin,
   type PluginApi,
   type SendInput,
+  TriggerUtils,
 } from "../src/index";
 
 const KAI = "+15550001111";
@@ -63,7 +63,7 @@ function botWith(plugin: LoosePlugin) {
   const store = new MemoryStore();
   return createBot({
     stores: { inbox: store, people: store, outbox: store },
-    trigger: createTrigger("parley"),
+    trigger: TriggerUtils.createTrigger("parley"),
     outbox: new SilentOutbox(),
     plugins: [plugin],
   });

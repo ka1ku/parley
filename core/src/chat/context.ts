@@ -1,6 +1,6 @@
-import type { Json } from "../text/json";
-import type { Mention } from "../text/mentions";
-import { withLink, type Part } from "../text/parts";
+import type { Json } from "../utils/json";
+import type { Mention } from "../utils/mentions";
+import { type Part, PartUtils } from "../utils/parts";
 import type { OutboundStatus } from "../store/types";
 
 export const REPLY_KEY_PREFIX = "reply:";
@@ -79,7 +79,7 @@ export function createContext(chat: Chat, source: ContextSource): Context {
 
 export function replyParts(text: string, link: string | undefined): Part[] {
   if (link) {
-    return withLink(text, link);
+    return PartUtils.withLink(text, link);
   }
   return [{ type: "text", value: text }];
 }

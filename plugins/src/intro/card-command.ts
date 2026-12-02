@@ -1,4 +1,4 @@
-import { list, type CommandSpec, type Context } from "@parley/core";
+import { type CommandSpec, type Context, ListUtils } from "@parley/core";
 
 export type IntroTexts = {
   noCard: string;
@@ -44,6 +44,6 @@ class CardSender {
     if (!who.length) {
       return this.texts.heresMyContact;
     }
-    return this.texts.introduceTo(list(who));
+    return this.texts.introduceTo(ListUtils.list(who));
   }
 }

@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createBot, createTrigger, type Context, type Part } from "@parley/core";
+import { type Context, createBot, type Part, TriggerUtils } from "@parley/core";
 import {
+  ChatUtils,
   DEFAULT_GROUP_CHAT,
-  dmChatOf,
   FakeTransport,
-  firstOf,
   Inbounds,
+  ItemUtils,
   memoryWorld,
-  readOut,
+  ReadOutUtils,
   recordCalls,
   RecordingOutbox,
   TestClock,
@@ -78,7 +78,7 @@ test("testing kit: inbounds number their messages and build reactions and tags",
   assert.deepEqual(tagged.parts, [
     { type: "text", value: "hi @Jo", mentions: [{ address: JO, text: "Jo" }] },
   ]);
-  assert.deepEqual(inbound.dm(KAI, "yo").chatId, dmChatOf(KAI));
+  assert.deepEqual(inbound.dm(KAI, "yo").chatId, ChatUtils.dmChatOf(KAI));
   assert.equal(new Inbounds({ chatId: "g2" }).group(KAI, "yo").chatId, "g2");
 });
 
@@ -92,12 +92,12 @@ test("testing kit: the fake transport records sends, fails on demand, emits even
   await assert.rejects(transport.send(target, PAY), /down/);
   const sent = await transport.send(target, PAY);
   assert.deepEqual(events, ["in-guid-1"]);
-  assert.deepEqual(sent, { chatId: dmChatOf(KAI), messageId: "guid-2" });
+  assert.deepEqual(sent, { chatId: ChatUtils.dmChatOf(KAI), messageId: "guid-2" });
   assert.equal(transport.capabilities.mentions, false);
   assert.equal(transport.capabilities.reactions, true);
   transport.setMembership("g", true, [KAI]);
   assert.deepEqual(await transport.memberships(), [{ chatId: "g", joined: true, members: [KAI] }]);
-  assert.deepEqual(transport.calls.slice(0, 2), ["watch", `send ${dmChatOf(KAI)}`]);
+  assert.deepEqual(transport.calls.slice(0, 2), ["watch", `send ${ChatUtils.dmChatOf(KAI)}`]);
 });
 
 test("testing kit: a bot over a memory world answers through the fake transport", async () => {
@@ -105,7 +105,7 @@ test("testing kit: a bot over a memory world answers through the fake transport"
   const transport = new FakeTransport();
   const bot = createBot({
     stores: { inbox: world.stores.inbox, people: world.stores.people, outbox: world.stores.outbox },
-    trigger: createTrigger("parley"),
+    trigger: TriggerUtils.createTrigger("parley"),
     transport,
   });
   bot.command({ name: "ping", words: ["ping"], run: replyPong });
@@ -117,9 +117,9 @@ test("testing kit: a bot over a memory world answers through the fake transport"
 });
 
 test("testing kit: read-out skips pauses and first-of names what is missing", () => {
-  assert.equal(readOut({ parts: PAY, idempotencyKey: "k" }), "pay here | https://pay.test/1 | [contact]");
-  assert.equal(firstOf([1, 2], "number"), 1);
-  assert.throws(() => firstOf([], "pay link"), /no pay link/);
+  assert.equal(ReadOutUtils.readOut({ parts: PAY, idempotencyKey: "k" }), "pay here | https://pay.test/1 | [contact]");
+  assert.equal(ItemUtils.firstOf([1, 2], "number"), 1);
+  assert.throws(() => ItemUtils.firstOf([], "pay link"), /no pay link/);
 });
 
 async function replyPong(ctx: Context): Promise<void> {

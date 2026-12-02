@@ -1,4 +1,5 @@
-import { networkErrorCode, Outage, type Log } from "./offline";
+import { ErrorUtils } from "../utils/errors";
+import { Outage, type Log } from "./offline";
 
 export type Reporter = {
   report(label: string, error: unknown): void;
@@ -26,7 +27,7 @@ class OutageReporter implements Reporter {
   }
 
   report = (label: string, error: unknown): void => {
-    const code = networkErrorCode(error, this.connectionErrorTypes);
+    const code = ErrorUtils.networkErrorCode(error, this.connectionErrorTypes);
     if (code) {
       this.outage.report(label, code);
       return;
@@ -39,7 +40,7 @@ class OutageReporter implements Reporter {
   };
 
   isOffline = (error: unknown): boolean => {
-    return networkErrorCode(error, this.connectionErrorTypes) !== null;
+    return ErrorUtils.networkErrorCode(error, this.connectionErrorTypes) !== null;
   };
 }
 

@@ -1,4 +1,4 @@
-import type { Part } from "../text/parts";
+import type { Part } from "../utils/parts";
 import type { Destination, OutboundRow } from "../store/types";
 import type { Sent } from "../transport/types";
 

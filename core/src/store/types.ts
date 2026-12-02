@@ -1,5 +1,5 @@
-import type { Json } from "../text/json";
-import type { Part } from "../text/parts";
+import type { Json } from "../utils/json";
+import type { Part } from "../utils/parts";
 import type { Inbound } from "../transport/types";
 
 export type Recorded = { messageId: string; conversationId: string };

@@ -3,9 +3,9 @@ import type { Command, CommandSpec } from "../commands/command";
 import type { Reporter } from "../errors/reporter";
 import type { FirstMessage, Introduced } from "../outbox/types";
 import type { Recorded } from "../store/types";
-import type { Mention } from "../text/mentions";
-import type { Part } from "../text/parts";
-import type { Trigger } from "../text/trigger";
+import type { Mention } from "../utils/mentions";
+import type { Part } from "../utils/parts";
+import type { Trigger } from "../utils/trigger";
 import type { Capabilities, Inbound } from "../transport/types";
 
 export type Address = "direct" | "passing" | "none";

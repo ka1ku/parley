@@ -1,4 +1,4 @@
-export * from "./text/index";
+export * from "./utils/index";
 export { Bot, createBot, type BotOptions } from "./bot/bot";
 export { KnownChats } from "./bot/directory";
 export type {
@@ -34,12 +34,11 @@ export {
   type CommandSpec,
   type Input,
 } from "./commands/command";
-export { eachLimited } from "./concurrency/each-limited";
 export { KeyedLock, type Release } from "./concurrency/keyed-lock";
 export { KeyedSingleFlight } from "./concurrency/keyed-single-flight";
 export { Lanes, type LaneOptions } from "./concurrency/lanes";
 export { SingleFlight } from "./concurrency/single-flight";
-export { networkErrorCode, Outage, type Log } from "./errors/offline";
+export { Outage, type Log } from "./errors/offline";
 export { createReporter, type Reporter, type ReporterOptions } from "./errors/reporter";
 export { Outbox, type OutboxOptions } from "./outbox/outbox";
 export { MemorySentLog, type SentLog, type SentRecord } from "./outbox/sent-log";

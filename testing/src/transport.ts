@@ -10,8 +10,8 @@ import type {
   Target,
   Transport,
 } from "@parley/core";
-import { dmChatOf } from "./inbounds";
-import { readParts } from "./read-out";
+import { ChatUtils } from "./utils/chats";
+import { ReadOutUtils } from "./utils/read-out";
 
 export type FakeTransportOptions = { capabilities?: Partial<Capabilities> };
 
@@ -100,14 +100,14 @@ function waitAMoment(resolve: () => void): void {
 }
 
 function readSend(send: TransportSend): string {
-  return readParts(send.parts);
+  return ReadOutUtils.readParts(send.parts);
 }
 
 function chatIdOf(target: Target): string {
   if (target.chatId !== undefined) {
     return target.chatId;
   }
-  return dmChatOf(target.handles.join(","));
+  return ChatUtils.dmChatOf(target.handles.join(","));
 }
 
 function copyOf(membership: Membership): Membership {

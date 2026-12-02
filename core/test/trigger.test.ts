@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createTrigger, DEFAULT_GREETINGS } from "../src/text/index";
+import { DEFAULT_GREETINGS, TriggerUtils } from "../src/utils/index";
 
 test("a trigger is built from its word", () => {
-  const trigger = createTrigger("parley");
+  const trigger = TriggerUtils.createTrigger("parley");
   assert.equal(trigger.word, "parley");
   assert.equal(trigger.isAddressed("ok parley, status?"), true);
   assert.equal(trigger.isAddressed("parleying"), false);
@@ -14,14 +14,14 @@ test("a trigger is built from its word", () => {
 });
 
 test("a trigger takes its own greetings", () => {
-  const trigger = createTrigger("parley", { greetings: ["howdy"] });
+  const trigger = TriggerUtils.createTrigger("parley", { greetings: ["howdy"] });
   assert.equal(trigger.startsWith("howdy parley"), true);
   assert.equal(trigger.startsWith("hey parley"), false);
   assert.ok(DEFAULT_GREETINGS.includes("hey"));
 });
 
 test("trigger methods work handed around on their own", () => {
-  const { isAddressed, startsWith, after } = createTrigger("mushy");
+  const { isAddressed, startsWith, after } = TriggerUtils.createTrigger("mushy");
   assert.equal(isAddressed("i think mushy is down"), true);
   assert.equal(startsWith("yo mushy"), true);
   assert.equal(after("mushy help"), "help");

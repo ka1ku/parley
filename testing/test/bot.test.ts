@@ -1,25 +1,25 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  createBot,
-  createTrigger,
-  DEFAULT_TEXTS,
   type Bot,
   type Context,
+  createBot,
+  DEFAULT_TEXTS,
   type Gate,
   type Inbound,
+  TriggerUtils,
 } from "@parley/core";
 import {
   FakeTransport,
-  firstOf,
   Inbounds,
+  ItemUtils,
   memoryWorld,
-  RecordingOutbox,
   type MemoryWorld,
+  RecordingOutbox,
 } from "../src/index";
 
 const [KAI, JO] = ["+15550001111", "+15550002222"];
-const TRIGGER = createTrigger("parley");
+const TRIGGER = TriggerUtils.createTrigger("parley");
 
 type Roll = { n: number };
 
@@ -70,7 +70,7 @@ test("parley bot: a group-only command said in a DM gets the group-only text", a
   const { bot, inbound, outbox } = harness();
   await bot.handle(inbound.dm(KAI, "parley secret"));
   assert.deepEqual(outbox.said(), [DEFAULT_TEXTS.groupOnly]);
-  assert.equal(firstOf(outbox.sent, "message sent").conversationId, `dm:${KAI}`);
+  assert.equal(ItemUtils.firstOf(outbox.sent, "message sent").conversationId, `dm:${KAI}`);
 });
 
 test("parley bot: a reply is keyed off the inbound message, so redelivery sends once", async () => {
@@ -78,7 +78,7 @@ test("parley bot: a reply is keyed off the inbound message, so redelivery sends 
   const event = inbound.text(KAI, "parley roll 6");
   await bot.handle(event);
   await bot.handle(event);
-  assert.match(firstOf(outbox.sent, "message sent").idempotencyKey, /^reply:in-\d+:0$/);
+  assert.match(ItemUtils.firstOf(outbox.sent, "message sent").idempotencyKey, /^reply:in-\d+:0$/);
   assert.equal(outbox.sent.length, 1);
 });
 
@@ -108,7 +108,7 @@ test("parley bot: a reply with a link sends the link as its own part after the t
   const { bot, inbound, outbox } = harness();
   bot.command({ name: "pay", words: ["pay"], run: replyWithLink });
   await bot.handle(inbound.text(KAI, "parley pay"));
-  assert.deepEqual(firstOf(outbox.sent, "message sent").parts, [
+  assert.deepEqual(ItemUtils.firstOf(outbox.sent, "message sent").parts, [
     { type: "text", value: "pay here" },
     { type: "link", value: "https://pay.test/1" },
   ]);

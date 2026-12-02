@@ -1,10 +1,10 @@
 import {
-  createBot,
-  createTrigger,
-  MemoryStore,
   type Bot,
+  createBot,
+  MemoryStore,
   type Plugin,
   type Reporter,
+  TriggerUtils,
 } from "@parley/core";
 import { FakeTransport, Inbounds as KitInbounds, TestClock } from "@parley/testing";
 
@@ -12,7 +12,7 @@ export { TestClock } from "@parley/testing";
 
 export const [KAI, JO, SAM] = ["+15550001111", "+15550002222", "+15550003333"];
 export const GROUP = "chat-group-1";
-export const TRIGGER = createTrigger("parley");
+export const TRIGGER = TriggerUtils.createTrigger("parley");
 
 export type World<X extends object> = {
   bot: Bot<X>;

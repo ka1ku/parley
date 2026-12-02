@@ -10,14 +10,8 @@ import type {
   TextTurn,
 } from "@parley/core";
 import {
-  askedField,
-  fillAsked,
-  groundedIn,
-  latestFromThem,
-  recent,
-  stillNeeded,
-  summaryOf,
-} from "./fill";
+  DraftUtils,
+} from "../utils/drafts";
 import type {
   Draft,
   DraftPatterns,
@@ -187,8 +181,8 @@ export class Drafts<X extends object> implements Plugin<X> {
       await this.drop(turn.asker);
       return;
     }
-    const turns = recent([...draft.turns, { from: "them", text: said }], this.maxTurns);
-    const filled = fillAsked(found.slots, draft, said, this.patterns);
+    const turns = DraftUtils.recent([...draft.turns, { from: "them", text: said }], this.maxTurns);
+    const filled = DraftUtils.fillAsked(found.slots, draft, said, this.patterns);
     if (filled) {
       return this.advance(step, { command: draft.command, fields: filled }, turns, true);
     }
@@ -216,7 +210,7 @@ export class Drafts<X extends object> implements Plugin<X> {
     if (!this.reader) {
       return "failed" as const;
     }
-    const conversation = { turns: draft.turns.slice(0, -1), draft: summaryOf(draft) };
+    const conversation = { turns: draft.turns.slice(0, -1), draft: DraftUtils.summaryOf(draft) };
     return this.reader.read(turn, { text: said, conversation });
   }
 
@@ -230,7 +224,7 @@ export class Drafts<X extends object> implements Plugin<X> {
     if (result.command !== draft.command) {
       return this.advance(step, result, draft.turns, true);
     }
-    const known = groundedIn(slots, draft.known, result.fields, said, this.patterns);
+    const known = DraftUtils.groundedIn(slots, draft.known, result.fields, said, this.patterns);
     if (JSON.stringify(known) !== JSON.stringify(draft.known)) {
       const reading = { command: draft.command, fields: known };
       return this.advance(step, reading, draft.turns, true);
@@ -246,7 +240,7 @@ export class Drafts<X extends object> implements Plugin<X> {
       return here.reply(this.texts.notCaught);
     }
     const { cmd, slots } = found;
-    const input = { mentions: ctx.mentions, text: latestFromThem(turns) };
+    const input = { mentions: ctx.mentions, text: DraftUtils.latestFromThem(turns) };
     const args = slots.toArgs(reading.fields, input);
     if (args !== null) {
       await this.dropIfSaved(asker, saved);
@@ -270,9 +264,9 @@ export class Drafts<X extends object> implements Plugin<X> {
     await this.save(asker, {
       command: cmd.name,
       known: reading.fields,
-      asking: askedField(slots, reading.fields),
+      asking: DraftUtils.askedField(slots, reading.fields),
       question,
-      turns: recent([...turns, { from: this.botLabel, text: question }], this.maxTurns),
+      turns: DraftUtils.recent([...turns, { from: this.botLabel, text: question }], this.maxTurns),
       misses: 0,
     });
     return here.reply(question);
@@ -284,10 +278,10 @@ export class Drafts<X extends object> implements Plugin<X> {
       await this.drop(step.asker);
       return step.here.reply(this.texts.gaveUp);
     }
-    const text = say ?? stillNeeded(slots, draft, this.texts);
+    const text = say ?? DraftUtils.stillNeeded(slots, draft, this.texts);
     await this.save(step.asker, {
       ...draft,
-      turns: recent([...draft.turns, { from: this.botLabel, text }], this.maxTurns),
+      turns: DraftUtils.recent([...draft.turns, { from: this.botLabel, text }], this.maxTurns),
       misses,
     });
     return step.here.reply(text);

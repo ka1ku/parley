@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createTrigger, thoughtsOf as thoughtsWith } from "../src/text/index";
+import { ThoughtUtils, TriggerUtils } from "../src/utils/index";
 
-const MUSHY = createTrigger("mushy");
+const MUSHY = TriggerUtils.createTrigger("mushy");
 
 function thoughtsOf(text: string): string[] {
-  return thoughtsWith(text, MUSHY);
+  return ThoughtUtils.thoughtsOf(text, MUSHY);
 }
 
 test("each sentence becomes its own text, without a closing period", () => {

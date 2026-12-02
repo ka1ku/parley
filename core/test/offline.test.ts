@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { networkErrorCode, Outage } from "../src/index";
+import { ErrorUtils, Outage } from "../src/index";
 
 const STRIPE = ["StripeConnectionError"];
 
@@ -12,23 +12,23 @@ const SUPABASE_DNS = {
 };
 
 test("finds the network code in a Supabase fetch failure", () => {
-  assert.equal(networkErrorCode(SUPABASE_DNS), "ENOTFOUND");
+  assert.equal(ErrorUtils.networkErrorCode(SUPABASE_DNS), "ENOTFOUND");
 });
 
 test("finds the network code in an error's cause", () => {
   const cause = Object.assign(new Error("read ECONNRESET"), { code: "ECONNRESET" });
-  assert.equal(networkErrorCode(new TypeError("fetch failed", { cause })), "ECONNRESET");
+  assert.equal(ErrorUtils.networkErrorCode(new TypeError("fetch failed", { cause })), "ECONNRESET");
 });
 
 test("knows a Stripe connection error", () => {
   const stripe = { type: "StripeConnectionError" };
-  assert.equal(networkErrorCode(stripe, STRIPE), "StripeConnectionError");
-  assert.equal(networkErrorCode(stripe), null);
+  assert.equal(ErrorUtils.networkErrorCode(stripe, STRIPE), "StripeConnectionError");
+  assert.equal(ErrorUtils.networkErrorCode(stripe), null);
 });
 
 test("leaves ordinary errors alone", () => {
-  assert.equal(networkErrorCode(new Error("payment has no intent")), null);
-  assert.equal(networkErrorCode({ message: "duplicate key", code: "23505" }), null);
+  assert.equal(ErrorUtils.networkErrorCode(new Error("payment has no intent")), null);
+  assert.equal(ErrorUtils.networkErrorCode({ message: "duplicate key", code: "23505" }), null);
 });
 
 test("an outage logs once going down and once coming back", () => {

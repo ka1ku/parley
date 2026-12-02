@@ -4,7 +4,7 @@ import { KeyedLock } from "../concurrency/keyed-lock";
 import { SingleFlight } from "../concurrency/single-flight";
 import { createReporter, type Reporter } from "../errors/reporter";
 import type { Destination, Outbound, OutboundRow, OutboxStore } from "../store/types";
-import type { Part } from "../text/parts";
+import type { Part } from "../utils/parts";
 import { SendError } from "../transport/send-error";
 import type { Sender, Sent, Target } from "../transport/types";
 import { MemorySentLog, type Attempt, type Attempted, type SentLog } from "./sent-log";

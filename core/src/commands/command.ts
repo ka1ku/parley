@@ -1,5 +1,5 @@
 import type { Context } from "../chat/context";
-import type { Mention } from "../text/mentions";
+import type { Mention } from "../utils/mentions";
 
 export type Input = { mentions: Mention[]; text?: string };
 

@@ -1,7 +1,7 @@
 import {
-  textParts,
   type CommandSpec,
   type Context,
+  PartUtils,
   type Plugin,
   type PluginApi,
 } from "@parley/core";
@@ -79,7 +79,7 @@ export class Help<X extends object> implements Plugin<X> {
   }
 
   private replyHelp = async (ctx: Context) => {
-    return ctx.send(textParts(this.lines()));
+    return ctx.send(PartUtils.textParts(this.lines()));
   };
 
   private sayHello = async (ctx: Context) => {

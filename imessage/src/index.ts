@@ -1,4 +1,4 @@
-export { recentText, toInbound, type ChatDbMessage } from "./inbound";
+export { InboundUtils, type ChatDbMessage } from "./utils/inbound";
 export { FileSentLog } from "./sent-log";
 export {
   createIMessage,
@@ -7,4 +7,4 @@ export {
   type IMessageOptions,
   type KitSdk,
 } from "./transport";
-export { vcard, writeContactCard, type Card, type ContactCardOptions } from "./vcard";
+export { VCardUtils, type Card, type ContactCardOptions } from "./utils/vcard";
