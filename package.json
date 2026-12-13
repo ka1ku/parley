@@ -1,0 +1,59 @@
+{
+  "name": "parley",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Parley: a small chat-bot framework. Transport interface, inbound routing, commands, an outbox, plugin hooks and storage interfaces, plus plugins, an iMessage transport and a test kit.",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/core/index.js"
+    },
+    "./utils": {
+      "types": "./dist/core/utils/index.d.ts",
+      "import": "./dist/core/utils/index.js"
+    },
+    "./plugins": {
+      "types": "./dist/plugins/index.d.ts",
+      "import": "./dist/plugins/index.js"
+    },
+    "./imessage": {
+      "types": "./dist/imessage/index.d.ts",
+      "import": "./dist/imessage/index.js"
+    },
+    "./imessage/helper": {
+      "types": "./dist/imessage/helper.d.ts",
+      "import": "./dist/imessage/helper.js"
+    },
+    "./testing": {
+      "types": "./dist/testing/index.d.ts",
+      "import": "./dist/testing/index.js"
+    }
+  },
+  "bin": {
+    "parley-imessage-helper": "./dist/imessage/helper-cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepare": "npm run build",
+    "test": "node --import tsx --test 'test/**/*.test.ts'",
+    "typecheck": "tsc --noEmit",
+    "helper": "tsx src/imessage/helper-cli.ts"
+  },
+  "dependencies": {
+    "@photon-ai/imessage-kit": "github:ka1ku/imessage-kit#mushy",
+    "better-sqlite3": "^12.11.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}

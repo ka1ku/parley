@@ -3,23 +3,34 @@
 Parley is a small SDK for chat bots that live in group chats and DMs: a transport delivers
 messages, one fixed pipeline routes them to commands and plugins, and everything the bot says
 goes through a durable outbox (one send at a time per conversation, retries, never sent twice).
-Mushy (`apps/bot`) is built on it. Design notes and history: `docs/parley/DESIGN.md`.
+Design notes and history: `docs/DESIGN.md`.
 
-Packages are workspace TS source with no build step, imported by name through their index.
+## Install
 
-| Package | What it owns | Runs on |
+```sh
+npm install github:ka1ku/parley
+```
+
+npm builds `dist/` (JS + `.d.ts`) through the `prepare` script on install. If your npm blocks
+dependency install scripts, allow it: `npm install-scripts approve parley`.
+
+One package, six entry points:
+
+| Import | What it owns | Runs on |
 |---|---|---|
-| `@parley/core` | Utils classes (`TagUtils`, `PartUtils`, `TriggerUtils`, ... in `src/utils/`, also at `@parley/core/utils`), `Part`/`Inbound`/`Transport`, commands, `Chat`/`Context`, `createBot` (router pipeline, plugin hooks, gates, timers, per-chat lanes), the `Outbox`, store interfaces + `MemoryStore`, the error reporter. Imports nothing. | anywhere |
-| `@parley/plugins` | `drafts`, `names`, `intro`, `groups`, `access`, `help`, each with its store interface and a memory store. Built only on core's hooks; every text is an option. | anywhere |
-| `@parley/imessage` | This Mac's Messages as a `Transport` (+ chat history and group rosters), the sent log file, contact cards, the private API helper (`@parley/imessage/helper`). | Node on macOS |
-| `@parley/testing` | `memoryWorld`, `FakeTransport`, `RecordingOutbox`, `Inbounds`, `TestClock`, `ReadOutUtils`, `ItemUtils`, `ChatUtils`, the store contract. Test files only. | anywhere |
+| `parley` | Utils classes (`TagUtils`, `PartUtils`, `TriggerUtils`, ...), `Part`/`Inbound`/`Transport`, commands, `Chat`/`Context`, `createBot` (router pipeline, plugin hooks, gates, timers, per-chat lanes), the `Outbox`, store interfaces + `MemoryStore`, the error reporter. Imports nothing. | anywhere |
+| `parley/utils` | Just the utils classes, for light consumers such as a browser bundle. | anywhere |
+| `parley/plugins` | `drafts`, `names`, `intro`, `groups`, `access`, `help`, each with its store interface and a memory store. Built only on core's hooks; every text is an option. | anywhere |
+| `parley/imessage` | This Mac's Messages as a `Transport` (+ chat history and group rosters), the sent log file, contact cards, the private API helper. | Node on macOS |
+| `parley/imessage/helper` | `ensureHelper`, `helperStatus` for the private API helper. Also a bin: `parley-imessage-helper [--check]`. | Node on macOS |
+| `parley/testing` | `memoryWorld`, `FakeTransport`, `RecordingOutbox`, `Inbounds`, `TestClock`, `ReadOutUtils`, `ItemUtils`, `ChatUtils`, the store contract. Test files only. | anywhere |
 
 ## Quick start
 
 ```ts
-import { createBot, MemoryStore, TriggerUtils, type Context } from "@parley/core";
-import { help, intro } from "@parley/plugins";
-import { createIMessage, FileSentLog } from "@parley/imessage";
+import { createBot, MemoryStore, TriggerUtils, type Context } from "parley";
+import { help, intro } from "parley/plugins";
+import { createIMessage, FileSentLog } from "parley/imessage";
 
 const memory = new MemoryStore();
 const stores = { inbox: memory, people: memory, outbox: memory };
@@ -44,23 +55,23 @@ async function replyPong(ctx: Context): Promise<void> {
 
 "parley ping" in any chat now answers "pong", and "parley help" lists the commands. For tests,
 swap the stores for `memoryWorld().stores` and the transport for `new FakeTransport()` from
-`@parley/testing`, then drive it with `transport.emit(new Inbounds().text(handle, "parley ping"))`
+`parley/testing`, then drive it with `transport.emit(new Inbounds().text(handle, "parley ping"))`
 or call `bot.handle(event)` directly.
 
 ## Storage
 
-Parley owns no database. It defines the store interfaces (`CoreStores` in `@parley/core`: the
+Parley owns no database. It defines the store interfaces (`CoreStores` in `parley`: the
 inbox, people and the outbox; each plugin exports its own, such as `DraftStore`) and ships
 `MemoryStore` plus a memory store per plugin. A real app implements those interfaces on its
-own tables. Mushy's live in `@mushy/core/storage`, on Supabase, and run the same
-`CORE_STORE_CONTRACT` from `@parley/testing` that `MemoryStore` passes.
+own tables and can run the same `CORE_STORE_CONTRACT` from `parley/testing` that
+`MemoryStore` passes.
 
 ## Writing a plugin
 
-A plugin is an object with a `name` and any of the hooks in `Plugin` (`@parley/core`):
+A plugin is an object with a `name` and any of the hooks in `Plugin` (`parley`):
 
 ```ts
-import type { Context, Plugin, PluginApi } from "@parley/core";
+import type { Context, Plugin, PluginApi } from "parley";
 
 export class Shout implements Plugin {
   readonly name = "shout";
@@ -85,3 +96,19 @@ export class Shout implements Plugin {
 - `introduce` rewrites a conversation's first outgoing message (one plugin at most).
 - Keep the plugin free of any app: take its store as an interface (with a memory version for
   tests) and every user-visible text as an option with a neutral default.
+
+## Development
+
+```sh
+npm install
+npm test          # node --test via tsx, every test under test/
+npm run typecheck
+npm run build     # dist/
+npm run helper    # build and load the iMessage private API helper (--check for status)
+```
+
+Source is `src/{core,plugins,imessage,testing}`, tests mirror it under `test/`.
+
+## License
+
+MIT, see `LICENSE`.
